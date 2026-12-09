@@ -1,12 +1,6 @@
 name: jobs
 
 on:
-  schedule:
-    - cron: "0 4 * * *"
-    - cron: "30 5 * * *"
-    - cron: "30 9 * * *"
-    - cron: "45 9 * * *"
-    - cron: "15 11 * * *"
   workflow_dispatch:
     inputs:
       race_date:
@@ -15,10 +9,10 @@ on:
         required: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: ${{ github.event.schedule == '45 9 * * *' && 'n' || 'd' }}
+  group: d
   cancel-in-progress: false
 
 jobs:
@@ -37,23 +31,8 @@ jobs:
       - name: run
         working-directory: s
         env:
-          SLOT: ${{ github.event.schedule == '0 4 * * *' && 'day1' || github.event.schedule == '30 9 * * *' && 'day2' || github.event.schedule == '45 9 * * *' && 'night' || github.event.schedule == '30 5 * * *' && 'tw1' || github.event.schedule == '15 11 * * *' && 'tw2' || '' }}
           RACE_DATE: ${{ inputs.race_date }}
           TEST_MINUTES: ${{ inputs.test_minutes }}
         run: |
           export LOG_FILE="data/logs/$(TZ=Asia/Hong_Kong date +%Y%m%d).log"
           python record.py > /dev/null 2>&1 || echo "exit $?"
-      - name: keepalive
-        if: github.event.schedule == '45 9 * * *'
-        uses: actions/checkout@v5
-        with:
-          path: k
-      - name: keepalive commit
-        if: github.event.schedule == '45 9 * * *'
-        working-directory: k
-        run: |
-          last=$(git log -1 --format=%ct)
-          if [ $(( $(date +%s) - last )) -gt 2592000 ]; then
-            git -c user.name=github-actions -c user.email=noreply@github.com commit -q --allow-empty -m "keepalive"
-            git push -q
-          fi
