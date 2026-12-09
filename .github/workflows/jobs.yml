@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          repository: TonyHCH/hk-racing-recorder-test
+          repository: TonyHCH/job-store
           ssh-key: ${{ secrets.STORE_KEY }}
           path: s
       - uses: actions/setup-python@v6
